@@ -1,153 +1,172 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-  <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-176783723-1"></script>
-    <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check back soon</title>
+<meta name="claude:search" content="A one-screen placeholder page for a portfolio site that is being rebuilt. Big brush-painted lettering reads check back soon, painting itself in stroke by stroke; the two o's in soon are eyes that blink and follow the pointer. Pink ground, dark plum paint. Also known as a coming soon or under construction page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="My portfolio is being rebuilt. Check back soon.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='12' ry='13' fill='%23fff' stroke='%23431027' stroke-width='5'/%3E%3Ccircle cx='18' cy='17' r='5' fill='%23431027'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffaec4,#3a0d22);--ink:light-dark(#431027,#ffaec4);--white:light-dark(#fff,#fff3f6);--pupil:#431027}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 clamp(21px,2.6vw,30px)/1.2 Gaegu,"Comic Sans MS","Segoe Print",cursive;
+  display:flex;flex-direction:column;gap:clamp(16px,3vh,32px);padding:clamp(22px,5vmin,60px)}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#stage{flex:1;min-height:0;position:relative}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ink{fill:var(--ink)}.white{fill:var(--white)}.pupil{fill:var(--pupil)}
+p{margin:0;text-align:center;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em}
+</style>
+<noscript><style>h1{position:static;width:auto;height:auto;clip-path:none;margin:auto;font-size:18vmin;line-height:1}#stage{display:none}</style></noscript>
+</head>
+<body>
+<h1>Check back soon</h1>
+<div id="stage" aria-hidden="true"><svg></svg></div>
+<script>
+{
+// Each letter is a few brush strokes. Baseline is y=0, up is negative.
+const GLYPHS = {
+  c:[80,'M74,-78C58,-104 4,-102 4,-48C4,6 60,8 78,-20'],
+  h:[80,'M8,-168C5,-110 11,-50 8,0','M8,-46C20,-110 76,-112 74,-55C73,-30 74,-15 77,0'],
+  e:[82,'M6,-48C30,-46 60,-50 78,-56C76,-112 4,-110 4,-46C4,8 60,8 80,-18'],
+  k:[80,'M8,-168C11,-110 5,-50 8,0','M70,-98C50,-76 30,-58 10,-44','M28,-56C44,-36 60,-16 79,0'],
+  b:[86,'M8,-168C5,-110 11,-60 8,-4','M8,-50C16,-108 84,-112 84,-50C84,10 18,12 8,-32'],
+  a:[86,'M76,-60C66,-108 4,-108 4,-48C4,10 64,10 76,-42','M78,-98C75,-60 74,-20 85,0'],
+  s:[74,'M68,-82C50,-106 8,-100 10,-74C12,-46 72,-58 70,-26C68,6 18,6 4,-16'],
+  o:[90,'M46,-98C-12,-98 -10,2 46,2C104,2 102,-98 38,-96'],
+  n:[80,'M8,-98C11,-60 5,-30 8,0','M8,-46C20,-110 76,-112 74,-55C73,-30 74,-15 77,0']
+};
+const LAYOUTS = [['check back','soon'],['check','back','soon']];
+const GAP = 28, SPACE = 48, NS = 'http://www.w3.org/2000/svg';
+const stage = document.getElementById('stage'), svg = stage.firstChild;
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+const el = c => { const p = document.createElementNS(NS,'path'); p.setAttribute('class',c); return p; };
+const wob = (i,s) => Math.sin(i*.55+s*7.3)*.5 + Math.sin(i*1.37+s*3.1)*.3 + Math.sin(i*2.9+s*11.7)*.2;
 
-    gtag('config', 'UA-176783723-1');
-    </script>
+let strokes = [], eyes = [], total = 0, current = null;
 
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Billie is a product designer in nyc.">
-    <title>Billie Weisiger | Portfolio</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
+const rowWidth = r => [...r].reduce((w,ch) => w + (ch===' ' ? SPACE : GLYPHS[ch][0]+GAP), -GAP);
+function plan(rows){           // every row is stretched to the same width, like a letterpress poster
+  let y = 0;
+  const out = rows.map((r,i) => {
+    const s = 1000/rowWidth(r), top = /[bhk]/.test(r) ? 168 : 98;
+    y += top*s + (i ? 74 : 0);
+    return {r,s,y};
+  });
+  return {out,h:y};
+}
+function build(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  if(!W || !H) return;
+  const plans = LAYOUTS.map(plan), fit = p => Math.min(W/1060,H/(p.h+60))**2*p.h;   // the layout that covers more of the screen wins
+  const best = fit(plans[0]) >= fit(plans[1]) ? 0 : 1;
+  if(best === current) return;
+  current = best;
+  const p = plans[best];
+  svg.setAttribute('viewBox',`-30 -30 1060 ${p.h+60}`);
+  svg.replaceChildren(); strokes = []; eyes = []; total = 0;
+  const probe = el('');
+  for(const {r,s,y} of p.out){
+    let x = 0;
+    for(const ch of r){
+      if(ch === ' '){ x += SPACE*s; continue; }
+      const [w,...paths] = GLYPHS[ch];
+      let eye = null;
+      if(ch === 'o'){
+        eye = {cx:x+45*s,cy:y-48*s,s,white:el('white'),pupil:el('pupil'),dx:0,dy:0};
+        eyes.push(eye); svg.append(eye.white,eye.pupil);
+      }
+      for(const d of paths){
+        probe.setAttribute('d',d);
+        const len = probe.getTotalLength()*s, n = Math.max(8,Math.round(len/11)), pts = [];
+        for(let i=0;i<=n;i++){ const q = probe.getPointAtLength(len/s*i/n); pts.push([x+q.x*s,y+q.y*s]); }
+        const node = el('ink'); svg.append(node);
+        strokes.push({pts,len,half:13.5*s**.8,start:total,id:strokes.length,eye,node});
+        total += len + 90;     // a small lift of the brush between strokes
+      }
+      x += (w+GAP)*s;
+    }
+  }
+}
+// Rounded path through a ring of points
+function smooth(P){
+  const mid = (a,b) => ((a[0]+b[0])/2).toFixed(1)+','+((a[1]+b[1])/2).toFixed(1);
+  let d = 'M'+mid(P[P.length-1],P[0]);
+  P.forEach((q,i) => d += 'Q'+q[0].toFixed(1)+','+q[1].toFixed(1)+' '+mid(q,P[(i+1)%P.length]));
+  return d+'Z';
+}
+function ribbon(k,done,v,squash){
+  const {pts,len,half,id,eye} = k, step = len/(pts.length-1);
+  const m = Math.min(pts.length-1,Math.floor(done/step));
+  if(m < 1) return '';
+  const L = [], R = [], seed = id*1.7+v*.9;
+  for(let i=0;i<=m;i++){
+    const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
+    const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy)||1, nx = -dy/l, ny = dx/l;
+    const near = Math.min(i,m-i)*step, cap = Math.sqrt(Math.min(1,(near+half*.12)/(half*.9)));
+    const load = 1.08-.22*i/pts.length;             // paint thins as the brush runs out
+    const drift = wob(i*.4,seed)*half*.09;
+    const l1 = half*cap*(load+wob(i,seed)*.1)+drift, r1 = half*cap*(load+wob(i,seed+5)*.1)-drift;
+    const X = pts[i][0], Y = eye ? eye.cy+(pts[i][1]-eye.cy)*squash : pts[i][1];
+    L.push([X+nx*l1,Y+ny*l1]);
+    R.push([X-nx*r1,Y-ny*r1]);
+  }
+  return smooth(L.concat(R.reverse()));
+}
+function blob(cx,cy,rx,ry,seed){
+  const P = [];
+  for(let i=0;i<22;i++){
+    const a = i/22*Math.PI*2, r = 1+Math.sin(a*2+seed*2)*.035+Math.sin(a*3+seed*5)*.03;
+    P.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r]);
+  }
+  return smooth(P);
+}
 
-    <link rel="stylesheet" href="./style.css">
-    <link rel="icon" href="./images/eyes.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://use.typekit.net/qub8rth.css">
-    <link  rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script defer src="./script.js"></script>
-
-  </head>
-
-  <body style="background-color: #FAFAFA">
-
-    <nav class="navbar navbar-expand-lg bg-transparent">
-    <div class="container-md">
-      <a class="navbar-brand" href="./index.html">Billie Weisiger</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse position-relative" id="navbarNav">
-        <ul class="nav navbar-nav end-0">
-          <li class="nav-item active">
-            <a class="nav-link" href="#">Work</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="./about.html">About</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-    </nav>
-
-<div class="intro container-md" id="intro2">
-      <div class="container row">
-        <div class="col-lg-8">
-          <h2>I'm <span id="billie">Billie,</span> a <span id="billie">product designer</span> based in NYC.</h2>
-          <h4>From untangling messy
-            enterprise workflows to adding delight in
-            consumer-facing products, I’m a versatile
-            designer passionate about crafting simple solutions for complex problems. I enjoy problem solving through collaboration
-            and am driven by the opportunity to empower users.</h4>
-            <div class="intro_links">
-              <a href="mailto:billie.weisiger@gmail.com?subject=Hello" target="_blank">Email &#x2197;</a>
-              <a href="https://www.linkedin.com/in/billie-weisiger/" target="_blank">LinkedIn &#x2197;</a>
-              <a href="./images/BillieWeisiger.pdf" target="_blank">Resume &#x2197;</a>
-            </div>
-        </div>
-      </div>
-    </div>
-
-
-<!--       <div class="intro container-md" id="intro2">
-        <h2>I'm <span id = "billie">Billie,</span> a <span id = "billie">product designer</span> based in <span id = "billie">Brooklyn</span>.</h2>
-      </div> -->
-
-      <div class="container-md subheading" data-aos="fade-up">
-        <h1>FEATURED WORK</h1>
-      </div>
-
-          <div class="container-md">
-        <div class="projects" id="projects" data-aos="fade-up">
-          <div class="project_image">
-            <a href="payroll.html"><img src="./images/payrollindex2.png" alt="Mockup of a payroll screen design on desktop"></a>
-          </div>
-          <div class="project_description">
-            <h1>Improving an enterprise workflow</h1> <br><br><br>
-            <h2>EmployBridge | Enterprise | Internal tool</h2>
-            <h3>Streamlined & incorporated automation to the pay/bill adjustment process for internal payroll colleagues.</h3> <br>
-            <h3><a href="payroll.html">View &rarr;</a> </h3>
-          </div>
-        </div>
-      </div>
-
-     <div class="container-md">
-      <div class="projects" id="projects" data-aos="fade-up">
-      <div class="project_image">
-        <a href="interview.html"><img src="./images/interviewindex.png" alt="Mockups of interview scheduling pages on desktop and mobile"></a>
-      </div>
-      <div class="project_description">
-        <h1>Empowering users to schedule job interviews with EB</h1> <br><br><br>
-        <h2>EmployBridge | B2C</h2>
-        <h3>Designed an interview scheduling flow within the talent portal experience.</h3> <br>
-        <h3><a href="interview.html">View &rarr;</a> </h3>
-      </div>
-    </div>
-  </div>
-
-    <div class="container-md">
-        <div class="projects" id="projects" data-aos="fade-up">
-          <div class="project_image">
-            <a href="edge.html"><img src="./images/edgeindex.png" alt="Mockup of a payroll screen design on desktop"></a>
-          </div>
-          <div class="project_description">
-            <h1>Updating a design system</h1> <br><br><br>
-            <h2>EmployBridge | Design system &mdash;</h2>
-            <h3>Reskinned + created centralized documentation for Employbridge's colleague-facing design system, EDGE (Employbridge Design Global Experience).</h3> <br>
-            <h3><a href="edge.html">View &rarr;</a> </h3>
-          </div>
-        </div>
-      </div>
-
-      <div class="container-md">
-    <div class="projects" id="projects" data-aos="fade-up">
-      <div class="project_image">
-        <a href="visual.html"><img src="./images/visualindex.gif" alt="Mockup of the redesigned YSE website on desktop."></a>
-      </div>
-      <div class="project_description">
-        <h1>UI / Visual Design</h1> <br><br><br>
-        <h3>Various work not made into case studies.</h3> <br>
-        <h3><a href="visual.html">View &rarr;</a> </h3>
-      </div>
-    </div>
-  </div>
-
-
-    <footer>
-      <div class="container-md">
-        <h1>Thanks for stopping by!</h1>
-        <a href="mailto:billie.weisiger@gmail.com?subject=Hello" target="_blank">Email</a>
-        <a href="https://www.linkedin.com/in/billie-weisiger/" target="_blank">LinkedIn</a>
-        <a href="./images/BillieWeisiger.pdf" target="_blank">Resume</a>
-        <h2 style="padding-top:5%">Website built by me &copy; 2023, Billie Weisiger</h2>
-      </div>
-    </footer>
-
-  </body>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
-  <script src="./animation2.js"></script>
-  <script src="./animation.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-u1OknCvxWvY5kfmNBILK2hRnQC3Pr17a+RTT6rIHI7NnikvbZlHgTPOOmMi466C8" crossorigin="anonymous"></script>
-
+let began = null, tick = 0, last = 0, pointer = null, seen = -1e9, blink = -1, nextBlink = 14, glance = [.25,.2];
+const LIDS = [.55,.12,.12,.6];
+function draw(done){
+  const v = Math.floor(tick/2)%3, squash = blink>=0 ? LIDS[blink] : 1, open = done >= total;
+  for(const k of strokes) k.node.setAttribute('d',ribbon(k,Math.min(k.len,done-k.start),v,squash));
+  const box = svg.getScreenCTM();
+  for(const e of eyes){
+    if(!open){ e.white.setAttribute('d',''); e.pupil.setAttribute('d',''); continue; }
+    let [tx,ty] = glance;
+    if(pointer && box && performance.now()-seen < 4000){
+      const dx = pointer[0]-(box.a*e.cx+box.e), dy = pointer[1]-(box.d*e.cy+box.f);
+      const l = Math.hypot(dx,dy)||1, pull = Math.min(1,l/(box.a*e.s*60));
+      tx = dx/l*pull; ty = dy/l*pull;
+    }
+    const ease = still.matches ? 1 : .5;
+    e.dx += (tx-e.dx)*ease; e.dy += (ty-e.dy)*ease;
+    e.white.setAttribute('d',blob(e.cx,e.cy,42*e.s,48*e.s*squash,v));
+    e.pupil.setAttribute('d',squash<.3 ? '' : blob(e.cx+e.dx*15*e.s,e.cy+e.dy*19*e.s,15*e.s,17*e.s*squash,v+e.cx));
+  }
+  return open;
+}
+function loop(now){
+  if(still.matches) return;
+  requestAnimationFrame(loop);
+  if(now-last < 83) return;    // 12 frames a second, like a flipbook
+  last = now; tick++;
+  began ??= now;
+  const open = draw((now-began)*2.9);
+  if(!open) return;
+  if(blink >= 0){ if(++blink >= LIDS.length) blink = -1; }
+  else if(--nextBlink <= 0){ blink = 0; nextBlink = 28+Math.random()*45; }
+  if(Math.random() < .035) glance = [Math.random()*1.7-.85,Math.random()*1.3-.65];
+}
+const start = () => still.matches ? draw(Infinity) : requestAnimationFrame(loop);
+addEventListener('pointermove',e => { pointer = [e.clientX,e.clientY]; seen = performance.now(); });
+addEventListener('pointerdown',e => { pointer = [e.clientX,e.clientY]; seen = performance.now(); if(blink<0) blink = 0; });
+still.addEventListener('change',start);
+const ro = new ResizeObserver(() => { build(); if(still.matches) draw(Infinity); });
+build(); ro.observe(stage); start();
+}
+</script>
+</body>
 </html>
