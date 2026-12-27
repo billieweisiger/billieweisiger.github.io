@@ -7,26 +7,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="My portfolio is being rebuilt. Check back soon.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='12' ry='13' fill='%23fff' stroke='%23431027' stroke-width='5'/%3E%3Ccircle cx='18' cy='17' r='5' fill='%23431027'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffaec4,#3a0d22);--ink:light-dark(#431027,#ffaec4);--white:light-dark(#fff,#fff3f6);--pupil:#431027}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffaec4;--ink:#431027;--white:#fff;--pupil:#431027}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#3a0d22;--ink:#ffaec4;--white:#fff3f6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#3a0d22;--ink:#ffaec4;--white:#fff3f6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:700 clamp(21px,2.6vw,30px)/1.2 Gaegu,"Comic Sans MS","Segoe Print",cursive;
+body{margin:0;background:var(--bg);color:var(--ink);font:700 clamp(21px,2.6vw,30px)/1.2 "Comic Sans MS","Segoe Print",cursive;
   display:flex;flex-direction:column;gap:clamp(16px,3vh,32px);padding:clamp(22px,5vmin,60px)}
-h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+/* Plain words show until the painted ones are ready, so the page is never blank */
+h1{margin:auto;font-size:18vmin;line-height:1;text-align:center}
+.painted h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+html:not(.painted) #stage{position:absolute;visibility:hidden}
 #stage{flex:1;min-height:0;position:relative}
-#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#stage svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
 .ink{fill:var(--ink)}.white{fill:var(--white)}.pupil{fill:var(--pupil)}
 p{margin:0;text-align:center;text-wrap:balance}
 a{color:inherit;text-underline-offset:.2em}
 </style>
-<noscript><style>h1{position:static;width:auto;height:auto;clip-path:none;margin:auto;font-size:18vmin;line-height:1}#stage{display:none}</style></noscript>
 </head>
 <body>
 <h1>Check back soon</h1>
 <div id="stage" aria-hidden="true"><svg></svg></div>
+<!-- Want a way to reach you? Add it here:
+<p><a href="mailto:you@example.com">you@example.com</a></p> -->
+
 <script>
 {
 // Each letter is a few brush strokes. Baseline is y=0, up is negative.
@@ -69,7 +74,7 @@ function build(){
   current = best;
   const p = plans[best];
   svg.setAttribute('viewBox',`-30 -30 1060 ${p.h+60}`);
-  svg.replaceChildren(); strokes = []; eyes = []; total = 0;
+  svg.textContent = ''; strokes = []; eyes = []; total = 0;
   const probe = el('');
   for(const {r,s,y} of p.out){
     let x = 0;
@@ -153,7 +158,7 @@ function loop(now){
   requestAnimationFrame(loop);
   if(now-last < 83) return;    // 12 frames a second, like a flipbook
   last = now; tick++;
-  began ??= now;
+  if(began === null) began = now;
   const open = draw((now-began)*2.9);
   if(!open) return;
   if(blink >= 0){ if(++blink >= LIDS.length) blink = -1; }
@@ -165,6 +170,7 @@ addEventListener('pointermove',e => { pointer = [e.clientX,e.clientY]; seen = pe
 addEventListener('pointerdown',e => { pointer = [e.clientX,e.clientY]; seen = performance.now(); if(blink<0) blink = 0; });
 still.addEventListener('change',start);
 const ro = new ResizeObserver(() => { build(); if(still.matches) draw(Infinity); });
+document.documentElement.classList.add('painted');
 build(); ro.observe(stage); start();
 }
 </script>
